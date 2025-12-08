@@ -11,8 +11,9 @@ export interface Project {
     project_url: string;
     github_link: string;
     status: string;
-    project_image: string | null;
+    project_image: number | string | null;
   };
+  imageUrl?: string | null;
 }
 
 export interface Contact {
@@ -24,8 +25,22 @@ export interface Contact {
     email: string;
     phone: string;
     company: string;
-    contact_photo: string | null;
+    contact_photo: number | string | null;
   };
+  imageUrl?: string | null;
+}
+
+async function getImageUrl(imageId: number | string | null): Promise<string | null> {
+  if (!imageId) return null;
+  if (typeof imageId === 'string' && imageId.startsWith('http')) return imageId;
+  
+  try {
+    const res = await fetch(`${API_BASE}/media/${imageId}`);
+    const data = await res.json();
+    return data.source_url || null;
+  } catch {
+    return null;
+  }
 }
 
 export function useProjects() {
@@ -33,10 +48,16 @@ export function useProjects() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_BASE}/projects`)
+    fetch(`${API_BASE}/projects?_nocache=${Date.now()}`)
       .then(res => res.json())
-      .then(data => {
-        setProjects(data);
+      .then(async (data) => {
+        const projectsWithImages: Project[] = await Promise.all(
+          data.map(async (project: Project) => ({
+            ...project,
+            imageUrl: await getImageUrl(project.acf.project_image),
+          }))
+        );
+        setProjects(projectsWithImages);
         setLoading(false);
       })
       .catch(err => {
@@ -53,10 +74,16 @@ export function useContacts() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_BASE}/contacts`)
+    fetch(`${API_BASE}/contacts?_nocache=${Date.now()}`)
       .then(res => res.json())
-      .then(data => {
-        setContacts(data);
+      .then(async (data) => {
+        const contactsWithImages: Contact[] = await Promise.all(
+          data.map(async (contact: Contact) => ({
+            ...contact,
+            imageUrl: await getImageUrl(contact.acf.contact_photo),
+          }))
+        );
+        setContacts(contactsWithImages);
         setLoading(false);
       })
       .catch(err => {

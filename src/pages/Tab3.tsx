@@ -39,9 +39,9 @@ const Tab3: React.FC = () => {
           <IonList>
             {contacts.map((contact) => (
               <IonItem key={contact.id}>
-                {contact.acf.contact_photo && (
+                {contact.imageUrl && (
                   <IonThumbnail slot="start">
-                    <IonImg src={contact.acf.contact_photo} />
+                    <IonImg src={contact.imageUrl} />
                   </IonThumbnail>
                 )}
                 <IonLabel>

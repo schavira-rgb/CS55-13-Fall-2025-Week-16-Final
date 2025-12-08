@@ -39,9 +39,9 @@ const Tab1: React.FC = () => {
           <IonList>
             {projects.map((project) => (
               <IonItem key={project.id}>
-                {project.acf.project_image && (
+                {project.imageUrl && (
                   <IonThumbnail slot="start">
-                    <IonImg src={project.acf.project_image} />
+                    <IonImg src={project.imageUrl} />
                   </IonThumbnail>
                 )}
                 <IonLabel>
